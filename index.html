@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hey You</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="card">
+  <h1>Hey 🙂</h1>
+  <p>I kinda like you. And I’d love to get to know you better ☕</p>
+
+  <!-- Fixed button -->
+  <button id="alsoBtn">Also me</button>
+
+  <!-- Teleporting No button -->
+  <button id="noBtn">No I don't</button>
+
+  <p id="secret" class="hidden">
+       It’s agreed, you have no choice hahahahha! 😜
+
+  </p>
+</div>
+
+<script>
+const alsoBtn = document.getElementById("alsoBtn");
+alsoBtn.addEventListener("click", () => {
+  document.getElementById("secret").classList.remove("hidden");
+});
+
+const noBtn = document.getElementById("noBtn");
+
+// Get button size
+function getButtonSize(btn) {
+  const rect = btn.getBoundingClientRect();
+  return { width: rect.width, height: rect.height };
+}
+
+// Teleport button to a position far from the mouse
+function teleportButton(mouseX, mouseY) {
+  const { width: btnWidth, height: btnHeight } = getButtonSize(noBtn);
+  const padding = 10;
+  const maxX = window.innerWidth - btnWidth - padding;
+  const maxY = window.innerHeight - btnHeight - padding;
+
+  let x, y, distance;
+  let attempts = 0;
+
+  do {
+    x = Math.random() * maxX;
+    y = Math.random() * maxY;
+    distance = Math.hypot(mouseX - (x + btnWidth/2), mouseY - (y + btnHeight/2));
+    attempts++;
+  } while(distance < 250 && attempts < 100); // keep far enough
+
+  noBtn.style.position = "absolute";
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+}
+
+// Continuously check mouse distance to keep button uncatchable
+document.addEventListener("mousemove", (e) => {
+  const rect = noBtn.getBoundingClientRect();
+  const btnX = rect.left + rect.width / 2;
+  const btnY = rect.top + rect.height / 2;
+
+  const distance = Math.hypot(e.clientX - btnX, e.clientY - btnY);
+
+  if(distance < 200) { // if mouse gets close
+    teleportButton(e.clientX, e.clientY);
+  }
+});
+
+// Initial position in center
+function setInitialPosition() {
+  const { width: btnWidth, height: btnHeight } = getButtonSize(noBtn);
+  const x = (window.innerWidth - btnWidth) / 2;
+  const y = (window.innerHeight - btnHeight) / 2;
+
+  noBtn.style.position = "absolute";
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+}
+
+setInitialPosition();
+
+// Recalculate position if window resizes
+window.addEventListener("resize", setInitialPosition);
+</script>
+
+</body>
+</html>
